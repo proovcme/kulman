@@ -1,0 +1,28 @@
+{
+  "data": {
+    "expected": ["АР", "ОВ"],
+    "volumes": {
+      "АР": {
+        "state": "draft",
+        "evidence": "Учебный эскиз, ред. 1",
+        "sheets": ["АР-1"],
+        "exclusions": {"special_conditions": "В учебном примере СТУ отсутствуют"}
+      }
+    }
+  },
+  "project": {
+    "title": "Учебный пример. Передача отверстий",
+    "coordinate_basis": "Локальная, мм",
+    "purchase_not_applicable": "Сверка задания",
+    "network_not_applicable": "Сверка задания",
+    "basis": [
+      {"kind": "brief", "citation": "Задание", "confirmed": true, "revision": "1", "clauses": {"2": ["АР", "ОВ"]}},
+      {"kind": "conditions", "citation": "ТУ", "confirmed": true, "revision": "1", "clauses": {"3": ["ОВ"]}},
+      {"kind": "reference", "citation": "Образец", "confirmed": true, "revision": "2", "clauses": {"План": ["АР"]}}
+    ],
+    "sheets": [{"kind": "plan", "id": "АР-1"}],
+    "requirements": [
+      {"id": "R1", "source": "Задание", "clause": "2", "volume": "АР", "criterion": "Увязать размеры отверстия с ОВ", "decision": "needs_data", "sheets": ["АР-1"], "solution": "Уточнить габарит фланца по подбору ОВ"}
+    ]
+  }
+}

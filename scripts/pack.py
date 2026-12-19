@@ -29,6 +29,8 @@ files = [
         "skills/aec-engineering-design-process/references/process.md",
         "examples/coordination.json",
         "examples/panels.json",
+        "examples/kit_review_release.json",
+        "examples/kit_check_clearance.json",
         "examples/networks.json",
     ]
 ]

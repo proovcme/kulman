@@ -57,6 +57,8 @@ def sources(p, issue):
                 flags.append("unavailable")
         elif b.sha256:
             flags.append("file_missing")
+        if b.kind == "special_conditions" and not (b.applicability and b.status_evidence):
+            flags.append("approval_or_scope")
         if b.kind == "standard" and not (
             b.as_of
             and b.status_as_of == "confirmed"
@@ -65,7 +67,10 @@ def sources(p, issue):
             and (b.snapshot_id or b.url or digest)
         ):
             flags.append("status_or_applicability")
-        if b.kind in ("brief", "standard") and not b.clauses:
+        if (
+            b.kind in ("brief", "standard", "conditions", "special_conditions", "reference")
+            and not b.clauses
+        ):
             flags.append("clause_index")
         if flags and not set(flags) <= {"unconfirmed"}:
             issue(
@@ -117,6 +122,8 @@ def requirements(p, inputs, pages, issue):
         flags = []
         if ref not in expected or index[r.source]["flags"]:
             flags.append("source")
+        if r.decision == "conflict":
+            flags.append("conflict")
         if key_counts[ref] > 1:
             flags.append("duplicate")
         stamp = storage.fingerprint(
@@ -126,12 +133,17 @@ def requirements(p, inputs, pages, issue):
                 [sheets.get(k) for k in r.sheets],
             ]
         )
-        if r.decision == "open" or not r.evidence:
+        if r.decision not in ("verified", "not_applicable") or not r.evidence:
             flags.append("open")
         elif r.reviewed_for != stamp:
             flags.append("recheck")
         if r.decision != "not_applicable":
-            if not r.solution or not r.sheets or any(not pages.get(k) for k in r.sheets):
+            if (
+                len(set(r.sheets)) != len(r.sheets)
+                or not r.solution
+                or not r.sheets
+                or any(not pages.get(k) for k in r.sheets)
+            ):
                 flags.append("deliverable")
         elif not r.solution or r.metric:
             flags.append("exclusion")
@@ -149,7 +161,7 @@ def requirements(p, inputs, pages, issue):
                 "REQUIREMENT_CHECK",
                 r.id,
                 f"{r.volume}, {r.source}, п. {r.clause}. " + ", ".join(flags),
-                "error" if "outside" in flags or "duplicate" in flags else "review",
+                "error" if set(flags) & {"outside", "duplicate", "conflict"} else "review",
             )
         rows.append(
             {
@@ -385,7 +397,7 @@ def passports(p, inputs, bom, issue):
 
 def trace(p, checked, bom, issue):
     files = sources(p, issue)
-    pages = {s["id"]: s.get("pdf_sha256") for s in checked}
+    pages = {s["id"]: s.get("pdf_sha256") for s in checked if s.get("text_checked")}
     return dict(
         sources=files,
         requirements=requirements(p, files, pages, issue),

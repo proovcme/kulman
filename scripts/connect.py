@@ -76,6 +76,15 @@ for rel, previous_sha in {
     "aec-engineering-design-process/references/process.md": "f78e951bfe68ad601204f494ab62b3370b8abcce9892dfb59bb5b32960392a4c",
 }.items():
     previous.setdefault(rel, set()).add(previous_sha)
+# Previous editable installation (0.7.0)
+for rel, previous_sha in {
+    "aec-design-kit/references/design-tools.md": "8b931c3a549792d0a2da9dfb340574f0b9bc603ec8328d68346095cf437d11c6",
+    "aec-design-kit/SKILL.md": "773b46b84e03e1ab8791693577cd49601e850f91d6ce3675213c00f528e3215c",
+    "aec-design-security-systems/SKILL.md": "fb92533bc3f2fe9677962053ec2121fb380f1d1e9cf2630f0b4aaf51f3851129",
+    "aec-engineering-design-process/references/process.md": "0238922dbb929daf10f224d3b3be33f039d7d18a6598c6b87d2454e47aa2f28b",
+    "aec-engineering-design-process/SKILL.md": "ee46188b012a68690d09324aebfdaf0bd712d6a7d6c562ac2738ff3813bc3fab",
+}.items():
+    previous.setdefault(rel, set()).add(previous_sha)
 pending = {}
 for rel in (
     "aec-engineering-design-process/SKILL.md",

@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "D1",
+      "evidence": "Учебный разрез А, участок от прибора до стояка",
+      "gross_mm": 180,
+      "occupied_mm": 32,
+      "body_mm": 90,
+      "extra_mm": 14,
+      "reaches": [
+        {"id": "A", "run_mm": 1800, "slope": 0.015, "drop_mm": 5},
+        {"id": "B", "run_mm": 1200, "slope": 0.015, "drop_mm": 0}
+      ]
+    },
+    {
+      "id": "T1",
+      "evidence": "Учебный разрез Б. Высота опоры неизвестна",
+      "gross_mm": 140,
+      "occupied_mm": 34,
+      "body_mm": 60,
+      "extra_mm": null
+    }
+  ]
+}

@@ -258,6 +258,8 @@ class Basis(Strict):
         "architecture",
         "as_built",
         "conditions",
+        "special_conditions",
+        "reference",
         "model",
     ]
     citation: Key
@@ -325,7 +327,9 @@ class Requirement(Strict):
     sheets: list[Key] = []
     evidence: str = ""
     metric: Metric | None = None
-    decision: Literal["open", "verified", "not_applicable"] = "open"
+    decision: Literal["open", "partial", "needs_data", "conflict", "verified", "not_applicable"] = (
+        "open"
+    )
     reviewed_for: str = Field(
         default="",
         description="Контрольная сумма из kit_check(section='requirements') после проверки результата",

@@ -39,6 +39,8 @@ async def main():
             "kit_review_sheet",
             "kit_review_volume",
             "kit_design_process",
+            "kit_review_release",
+            "kit_check_clearance",
             "kit_check_panels",
             "kit_compare_networks",
         } <= {tool.name for tool in tools.tools}

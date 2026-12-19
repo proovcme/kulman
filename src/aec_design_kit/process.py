@@ -7,6 +7,7 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import Field, model_validator
 
+from . import release
 from . import storage as store
 from .audit import run
 from .exchange import diff
@@ -223,7 +224,14 @@ def _owner(code):
 
 
 def evaluate(
-    name, *, updates=(), coordination=None, project_revision=None, expected_revision=None, preview=True
+    name,
+    *,
+    updates=(),
+    coordination=None,
+    project_revision=None,
+    expected_revision=None,
+    preview=True,
+    manifest=None,
 ):
     project = store.read("project", name)
     previous = store.read("design", name, optional=True)
@@ -246,6 +254,15 @@ def evaluate(
     findings = defaultdict(list)
     for row in audit["findings"]:
         findings[_owner(row["code"])].append(row)
+    release_summary = None
+    if manifest is not None:
+        body["manifest"] = manifest.model_dump(mode="json")
+    if body.get("manifest"):
+        data = release.Release.model_validate(body["manifest"])
+        result = release.review(data, model, audit=audit)
+        basis["review"] = [basis["review"], body["manifest"]]
+        findings["review"].extend(result["findings"])
+        release_summary = {k: result[k] for k in ("status", "counts", "volumes")}
     if body["coordination"]:
         checked = compare_interfaces(Coordination.model_validate(body["coordination"]).interfaces)
         findings["coordination"].extend(checked["findings"])
@@ -349,6 +366,7 @@ def evaluate(
         "design_revision": revision,
         "preview": preview,
         "audit": audit["status"],
+        "release": release_summary,
         "registers": {
             k: len(audit[k]) for k in ("sources", "requirements", "passports", "tie_ins", "assignments")
         },

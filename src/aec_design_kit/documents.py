@@ -117,7 +117,7 @@ def pages(p, issue, snapshot):
                 if path not in docs:
                     docs[path] = (stack.enter_context(pdf.open(path)), sha(path))
                 doc, digest = docs[path]
-                record.update(pdf_sha256=digest)
+                record.update(pdf_sha256=digest, pdf_pages=len(doc))
                 if s.page > len(doc):
                     raise ValueError("Номер страницы за пределами документа")
                 page = doc[s.page - 1]

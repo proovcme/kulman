@@ -345,31 +345,52 @@ def _mode(mode, data, calc, flag):
         if mode.input_kw.get(p) is None:
             flag("UNKNOWN_INPUT", mode=mode.id, board=p)
     loads = {}
+    minimum = {}
     for name, f in mode.feeds.items():
         if f.extra_kw is None:
             flag("UNKNOWN_EXTERNAL", mode=mode.id, feed=name)
-        if (
-            not valid
-            or f.extra_kw is None
-            or any(p in inputs and mode.input_kw.get(p) is None for p in f.boards)
-        ):
-            loads[name] = None
+        if not valid:
+            minimum[name] = loads[name] = None
             continue
-        loads[name] = Fraction(f.extra_kw) + sum(
-            Fraction(mode.input_kw[p]) if p in inputs else calc[p]["demand_kw"] for p in f.boards
+        # All active powers are non-negative. A missing input cannot undo an excess.
+        known = Fraction(f.extra_kw or 0) + sum(
+            Fraction(mode.input_kw.get(p) or 0) if p in inputs else calc[p]["demand_kw"]
+            for p in f.boards
         )
-        if f.limit_kw is not None and loads[name] > f.limit_kw:
+        minimum[name] = known
+        complete = f.extra_kw is not None and not any(
+            p in inputs and mode.input_kw.get(p) is None for p in f.boards
+        )
+        loads[name] = known if complete else None
+        if f.limit_kw is not None and known > f.limit_kw:
             flag(
                 "FEED_LIMIT",
                 mode=mode.id,
                 feed=name,
                 actual_kw=_number(loads[name], 9),
+                minimum_kw=_number(known, 9),
                 limit_kw=float(f.limit_kw),
             )
     spread = None
     if None not in loads.values():
         spread = _spread(loads.values(), data.feed_spread, flag, "FEED_SPREAD", mode=mode.id)
-    return dict(feeds_kw={k: _number(v) for k, v in loads.items()}, spread_pct=_number(spread))
+    elif data.feed_spread and data.feed_spread.base in ("min", "max") and valid:
+        # Adding feeds cannot reduce relative spread with either extreme as denominator.
+        subset = [v for v in loads.values() if v is not None]
+        if len(subset) >= 2 and min(subset) > 0:
+            _spread(
+                subset,
+                data.feed_spread,
+                flag,
+                "FEED_SPREAD_LOWER_BOUND",
+                mode=mode.id,
+                known_feeds=[k for k, v in loads.items() if v is not None],
+            )
+    return dict(
+        feeds_kw={k: _number(v) for k, v in loads.items()},
+        minimum_kw={k: _number(v) for k, v in minimum.items()},
+        spread_pct=_number(spread),
+    )
 
 
 def check(data: PanelReview) -> dict:

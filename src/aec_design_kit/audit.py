@@ -362,33 +362,40 @@ def run(p):
     routes = []
     for k, e in edges.items():
         arr = fill[k]
-        pct = None
+        pct = required = lower = None
         if e.kind == "tray":
             retained = e.retained_mm2
-            if e.phase in ("existing", "reuse", "relocate") and retained is None:
+            existing = e.phase in ("existing", "reuse", "relocate")
+            unknown_transit = (existing and retained is None) or (
+                retained is not None and not e.retained_evidence
+            )
+            if unknown_transit:
                 issue(
                     "FILL_RETAINED",
                     k,
-                    "Неизвестно сечение остальных сохраняемых кабелей. Не принимать его равным нулю.",
+                    "Уточнить сечение прочих сохраняемых кабелей и основание обмера.",
                     "review",
                 )
-            elif (not arr and not retained) or any(c.diameter_mm is None for c in arr):
+            incomplete = (not arr and not retained) or any(c.diameter_mm is None for c in arr)
+            if incomplete:
                 issue(
                     "FILL_UNKNOWN", k, "Нет полного состава проходящих кабелей или диаметров", "review"
                 )
-            elif e.usable_mm2:
-                if retained is not None and not e.retained_evidence:
-                    issue("FILL_RETAINED", k, "Нет основания остаточного заполнения.", "review")
-                pct = (
-                    100
-                    * ((retained or 0) + sum(math.pi * c.diameter_mm**2 / 4 for c in arr))
-                    / e.usable_mm2
-                )
-                if e.max_fill_pct is not None and pct > e.max_fill_pct:
+            # Never include unverified external transit in a proven lower bound.
+            area = math.fsum(math.pi * c.diameter_mm**2 / 4 for c in arr if c.diameter_mm is not None)
+            if not unknown_transit and retained:
+                area += retained
+            if area and e.max_fill_pct is not None:
+                required = math.ceil(100 * area / e.max_fill_pct)
+            if e.usable_mm2 and area:
+                lower = 100 * area / e.usable_mm2
+                if not incomplete and not unknown_transit:
+                    pct = lower
+                if e.max_fill_pct is not None and lower > e.max_fill_pct:
                     issue(
                         "OVERFILL",
                         k,
-                        f"Заполнение {pct:.2f} % превышает заданный предел {e.max_fill_pct:g} %",
+                        f"Минимум по учтённым кабелям {lower:.3f} % превышает заданный предел {e.max_fill_pct:g} %",
                     )
         routes.append(
             {
@@ -398,6 +405,8 @@ def run(p):
                 "links": len(arr),
                 "phase": e.phase,
                 "retained_mm2": e.retained_mm2,
+                "minimum_usable_mm2": required,
+                "minimum_fill_pct": None if lower is None else round(lower, 3),
                 "fill_pct": None if pct is None else round(pct, 3),
             }
         )
