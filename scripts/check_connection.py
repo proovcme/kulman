@@ -18,7 +18,7 @@ async def main():
     )
     args = parser.parse_args()
     cfg = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
-    options = tomllib.loads(cfg.read_text("utf-8-sig"))["mcp_servers"]["aec-design-kit"]
+    options = tomllib.loads(cfg.read_text("utf-8-sig"))["mcp_servers"]["kulman"]
     params = StdioServerParameters(
         command=options["command"],
         args=options["args"],
@@ -26,7 +26,8 @@ async def main():
         env={**os.environ, **options.get("env", {})},
     )
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
-        await session.initialize()
+        info = await session.initialize()
+        assert info.serverInfo.name == "kulman"
         tools = await session.list_tools()
 
         async def call(tool, **kwargs):
@@ -37,6 +38,7 @@ async def main():
 
         assert {
             "kit_review_sheet",
+            "kit_check_circuits",
             "kit_review_volume",
             "kit_design_process",
             "kit_review_release",

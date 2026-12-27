@@ -5,13 +5,13 @@ import pymupdf
 import pytest
 from pydantic import ValidationError
 
-from aec_design_kit import storage
-from aec_design_kit.audit import run
-from aec_design_kit.clearance import Envelope, check
-from aec_design_kit.model import Project
-from aec_design_kit.panels import PanelReview
-from aec_design_kit.release import Release, Role
-from aec_design_kit.server import kit_check_panels, kit_review_release, kit_save_project
+from kulman import storage
+from kulman.audit import run
+from kulman.clearance import Envelope, check
+from kulman.model import Project
+from kulman.panels import PanelReview
+from kulman.release import Release, Role
+from kulman.server import kit_check_panels, kit_review_release, kit_save_project
 
 
 def codes(report):
@@ -214,7 +214,7 @@ def test_possible_supply_breach_without_assuming_external_zero():
 
 
 def test_design_rechecks_saved_manifest(model):
-    from aec_design_kit.server import kit_design_review, kit_design_update
+    from kulman.server import kit_design_review, kit_design_update
 
     kit_save_project("a", model)
     manifest = example()

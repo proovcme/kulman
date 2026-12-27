@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from aec_design_kit.circuits import CircuitCheck, check
+from kulman.circuits import CircuitCheck, check
 
 base = dict(tag="x", source="Sheet 1", basis="assumed")
 

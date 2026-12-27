@@ -6,19 +6,20 @@ import sys
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
-from aec_design_kit import storage
+from kulman import storage
 
 
 def test_stdio(sandbox):
     async def client():
         params = StdioServerParameters(
             command=sys.executable,
-            args=["-X", "utf8", "-m", "aec_design_kit.server"],
+            args=["-X", "utf8", "-m", "kulman.server"],
             env=dict(os.environ),
             cwd=str(sandbox),
         )
         async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
-            await session.initialize()
+            info = await session.initialize()
+            assert info.serverInfo.name == "kulman"
             names = {t.name for t in (await session.list_tools()).tools}
             assert "kit_review_sheet" in names
             assert "kit_check_circuits" in names

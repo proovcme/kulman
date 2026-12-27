@@ -4,8 +4,8 @@ from copy import deepcopy
 import pytest
 from pydantic import ValidationError
 
-from aec_design_kit import panels, storage, topology
-from aec_design_kit.sheet_review import SheetCheck, review
+from kulman import panels, storage, topology
+from kulman.sheet_review import SheetCheck, review
 
 
 @pytest.fixture

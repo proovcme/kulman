@@ -5,10 +5,10 @@ import pymupdf
 import pytest
 from pydantic import ValidationError
 
-from aec_design_kit import storage
-from aec_design_kit.model import Assembly, Project
-from aec_design_kit.process import Coordination, Decision, Discipline, Stage
-from aec_design_kit.server import (
+from kulman import storage
+from kulman.model import Assembly, Project
+from kulman.process import Coordination, Decision, Discipline, Stage
+from kulman.server import (
     kit_check,
     kit_design_process,
     kit_design_review,
@@ -291,7 +291,7 @@ def test_brief_across_volumes_and_missing_index(complete):
 
 
 def test_input_replacement_and_product_variant(complete, sandbox):
-    from aec_design_kit.storage import sha
+    from kulman.storage import sha
 
     path = sandbox / "brief.txt"
     path.write_text("version 1")
@@ -342,7 +342,7 @@ def test_tie_ins_shared_capacity_and_location(complete):
 def test_assignments_exchange(complete):
     import json
 
-    from aec_design_kit.server import kit_export_project
+    from kulman.server import kit_export_project
 
     a = dict(
         id="A",

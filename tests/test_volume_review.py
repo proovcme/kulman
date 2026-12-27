@@ -4,9 +4,9 @@ import pymupdf as pdf
 import pytest
 from pydantic import ValidationError
 
-from aec_design_kit.layout import CHECKS, Kind, PagePair, VolumeReview, volume_review
-from aec_design_kit.schedule_review import FORMS, PORT_HEADERS, Schedule
-from aec_design_kit.sheet_review import SheetCheck, review
+from kulman.layout import CHECKS, Kind, PagePair, VolumeReview, volume_review
+from kulman.schedule_review import FORMS, PORT_HEADERS, Schedule
+from kulman.sheet_review import SheetCheck, review
 
 
 def test_volume(sandbox):
@@ -88,7 +88,7 @@ def test_project_address_form_and_route_totals():
 
 
 def test_index_and_margin_order():
-    from aec_design_kit.layout import compare
+    from kulman.layout import compare
 
     m = {
         "mm": [594, 420],
@@ -115,7 +115,7 @@ def test_totals_compare_independent_counts_with_printed_caption():
 
 @pytest.mark.parametrize("rotation", [0, 90, 180, 270])
 def test_printed_cells(sandbox, rotation):
-    from aec_design_kit.layout import PrintedGrid
+    from kulman.layout import PrintedGrid
 
     path = sandbox / "grid.pdf"
     with pdf.open() as doc:

@@ -5,10 +5,10 @@ import os
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from aec_design_kit import storage
-from aec_design_kit.model import Assembly, Project
-from aec_design_kit.process import Decision
-from aec_design_kit.server import (
+from kulman import storage
+from kulman.model import Assembly, Project
+from kulman.process import Decision
+from kulman.server import (
     kit_check,
     kit_design_review,
     kit_design_update,
@@ -86,6 +86,6 @@ def simulate():
 if __name__ == "__main__":
     with (
         TemporaryDirectory(prefix="aec-process-") as directory,
-        patch.dict(os.environ, AEC_KIT_HOME=directory),
+        patch.dict(os.environ, KULMAN_HOME=directory),
     ):
         simulate()

@@ -3,14 +3,14 @@ from copy import deepcopy
 import pytest
 from pydantic import ValidationError
 
-from aec_design_kit import storage
-from aec_design_kit.audit import run
-from aec_design_kit.cables import Cut, pack, plan
-from aec_design_kit.capacity import AddressPool, FieldZone, LoadGroup, capacity, coverage
-from aec_design_kit.model import Project
-from aec_design_kit.paths import Corridor
-from aec_design_kit.selection import Alternative, Criterion
-from aec_design_kit.server import kit_compare_options, kit_edit_project, kit_record, kit_route_options
+from kulman import storage
+from kulman.audit import run
+from kulman.cables import Cut, pack, plan
+from kulman.capacity import AddressPool, FieldZone, LoadGroup, capacity, coverage
+from kulman.model import Project
+from kulman.paths import Corridor
+from kulman.selection import Alternative, Criterion
+from kulman.server import kit_compare_options, kit_edit_project, kit_record, kit_route_options
 
 
 def test_pareto():
@@ -270,7 +270,7 @@ def test_non_cable_scope(sample):
 def test_find_passport_local(sandbox):
     import pymupdf
 
-    from aec_design_kit.server import kit_find_passport
+    from kulman.server import kit_find_passport
 
     path = sandbox / "product.pdf"
     with pymupdf.open() as pdf:
@@ -287,7 +287,7 @@ def test_assignment_round_trip(sample, sandbox):
     import json
     from pathlib import Path
 
-    from aec_design_kit.server import kit_exchange_assignments, kit_export_project, kit_save_project
+    from kulman.server import kit_exchange_assignments, kit_export_project, kit_save_project
 
     basic = dict(kind="architecture", citation="AR", revision="7", confirmed=True)
     job = dict(

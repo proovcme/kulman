@@ -7,22 +7,22 @@ import sys
 import tomllib
 from pathlib import Path
 
-from aec_design_kit.storage import REPO
+from kulman.storage import REPO
 
 root = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
 cfg = root / "config.toml"
 root.mkdir(exist_ok=True, parents=True)
-key = "aec-design-kit"
+key = "kulman"
 exe = Path(sys.executable).absolute().as_posix()
 entry = {
     "command": exe,
-    "args": ["-X", "utf8", "-m", "aec_design_kit.server"],
+    "args": ["-X", "utf8", "-m", "kulman.server"],
     "startup_timeout_sec": 30.0,
     "tool_timeout_sec": 330.0,
 }
 # Upgrade only known, unmodified releases. Check all skills before editing config.toml.
 previous = {
-    "aec-design-kit/SKILL.md": {
+    "kulman/SKILL.md": {
         "7fb6bbcc76d4449fe9017547bc2955c86f1dce787dcfeb7d49471b99cd855581",
         "1c5d9ded7f922902a0224f0d9dc3cb09d8e4ffd3c46ab4ebd90fb73b977df53b",
     },
@@ -31,7 +31,7 @@ previous = {
     },
 }
 for rel, previous_sha in {
-    "aec-design-kit/SKILL.md": "5c26c0dfba2b609489811e7d26045c2779d631e0bd3b3752b118fc12fbfe5632",
+    "kulman/SKILL.md": "5c26c0dfba2b609489811e7d26045c2779d631e0bd3b3752b118fc12fbfe5632",
     "aec-design-security-systems/SKILL.md": "146494e11c063f40d61eff55868f34b28f4edeadfbbd73bc1f08538ee6441a34",
     "aec-engineering-design-process/SKILL.md": "63677b60897e2e7995ecb10addba7af824f4a5738d28bbf66c819000fc1fddad",
     "aec-engineering-design-process/references/process.md": "01f077f535a81cded103d5f60b3e2738e5bfce05d8df2cc01b0e10d0517ba681",
@@ -42,11 +42,11 @@ for rel, hashes in {
         "e97ffb5629c4df7033552c3608a5d202a16959a65bb2ec07b0834c8593c657d1",
         "9f74bed27690bd61c77693820f4e102c088005f483e19c83fe78feb6f0e856ef",
     },
-    "aec-design-kit/references/sheet-review.md": {
+    "kulman/references/sheet-review.md": {
         "9f432262c4a3e9388e25ca52a5ca045ac9598a73829af211692c4596221136f7",
         "c6dafbc4d284315c5aeb03ac98328f311490e9fc47bcdc0d542ef6f044efd71b",
     },
-    "aec-design-kit/SKILL.md": {
+    "kulman/SKILL.md": {
         "547c5b0d4df42a220c93bd32329ae0b552971a69555f2d6f50f6ef1c91309b04",
         "7d1e10b8252d8dbc19107f1c09367bc0edb87a808ca9b3201c4979faf483ab9f",
     },
@@ -60,16 +60,16 @@ for rel, hashes in {
     },
 }.items():
     previous.setdefault(rel, set()).update(hashes)
-previous["aec-design-kit/references/volume-review.md"] = {
+previous["kulman/references/volume-review.md"] = {
     "2fee7dc4508d42b3a6fa0402252506d1def4e7d24b4a56aeba929bf717267a78",
     "fb099a4b8e6c8090d1bd98ac4a038d097fe49f7677bcdb5e9ddbd307ac9c74f8",
 }
 # Unmodified skills shipped with the previous kit.
 for rel, previous_sha in {
-    "aec-design-kit/SKILL.md": "aa0f24f71e7d9692ab1f065006858bec0f5e8e3103810d6ad1e28e7b97441a37",
-    "aec-design-kit/references/design-tools.md": "94adc88867c3200c94c982b7bbd7a6c56d698fa5818b64985e194cfb54087446",
-    "aec-design-kit/references/sheet-review.md": "eb71786f7737bdf899e4af537dcafb3381dd6b168329841e5e48772052994fa0",
-    "aec-design-kit/references/volume-review.md": "a7fa965863c76510b829d5047bc5eccf25c7e02fa9cc811156551ded4acad1bc",
+    "kulman/SKILL.md": "aa0f24f71e7d9692ab1f065006858bec0f5e8e3103810d6ad1e28e7b97441a37",
+    "kulman/references/design-tools.md": "94adc88867c3200c94c982b7bbd7a6c56d698fa5818b64985e194cfb54087446",
+    "kulman/references/sheet-review.md": "eb71786f7737bdf899e4af537dcafb3381dd6b168329841e5e48772052994fa0",
+    "kulman/references/volume-review.md": "a7fa965863c76510b829d5047bc5eccf25c7e02fa9cc811156551ded4acad1bc",
     "aec-design-security-systems/SKILL.md": "33fb72d21aa795f6530201cf19132a24e47e3e8f34639c338d3fd529a3fbe20a",
     "aec-design-security-systems/agents/openai.yaml": "820be4e875b0b4f97e3145bb7b490196f88013a74a92a3343338b78361f2de77",
     "aec-engineering-design-process/SKILL.md": "ed3624ec591ef2d7df391a5bcbfa85af526b53548d9bdfc624abcc7f7d8eaec7",
@@ -78,11 +78,18 @@ for rel, previous_sha in {
     previous.setdefault(rel, set()).add(previous_sha)
 # Previous editable installation (0.7.0)
 for rel, previous_sha in {
-    "aec-design-kit/references/design-tools.md": "8b931c3a549792d0a2da9dfb340574f0b9bc603ec8328d68346095cf437d11c6",
-    "aec-design-kit/SKILL.md": "773b46b84e03e1ab8791693577cd49601e850f91d6ce3675213c00f528e3215c",
+    "kulman/references/design-tools.md": "8b931c3a549792d0a2da9dfb340574f0b9bc603ec8328d68346095cf437d11c6",
+    "kulman/SKILL.md": "773b46b84e03e1ab8791693577cd49601e850f91d6ce3675213c00f528e3215c",
     "aec-design-security-systems/SKILL.md": "fb92533bc3f2fe9677962053ec2121fb380f1d1e9cf2630f0b4aaf51f3851129",
     "aec-engineering-design-process/references/process.md": "0238922dbb929daf10f224d3b3be33f039d7d18a6598c6b87d2454e47aa2f28b",
     "aec-engineering-design-process/SKILL.md": "ee46188b012a68690d09324aebfdaf0bd712d6a7d6c562ac2738ff3813bc3fab",
+}.items():
+    previous.setdefault(rel, set()).add(previous_sha)
+# Stock skills before the 0.9.0 rename.
+for rel, previous_sha in {
+    "kulman/SKILL.md": "88d45136df2027864e6b526dfee79640c76ce23d302a98efc8356eb9868ccf90",
+    "aec-design-security-systems/SKILL.md": "bc16e5c00a3524781bede9967693709c6f160ae5c8fe1ec7809a567146921b00",
+    "aec-engineering-design-process/SKILL.md": "8c9b598e437af66eb270e49e95e90b4501b83625d2d33097564cdaab92591786",
 }.items():
     previous.setdefault(rel, set()).add(previous_sha)
 pending = {}
@@ -90,10 +97,10 @@ for rel in (
     "aec-engineering-design-process/SKILL.md",
     "aec-engineering-design-process/agents/openai.yaml",
     "aec-engineering-design-process/references/process.md",
-    "aec-design-kit/SKILL.md",
-    "aec-design-kit/references/design-tools.md",
-    "aec-design-kit/references/sheet-review.md",
-    "aec-design-kit/references/volume-review.md",
+    "kulman/SKILL.md",
+    "kulman/references/design-tools.md",
+    "kulman/references/sheet-review.md",
+    "kulman/references/volume-review.md",
     "aec-design-security-systems/SKILL.md",
     "aec-design-security-systems/agents/openai.yaml",
 ):
@@ -114,6 +121,10 @@ for rel in (
     pending[dst] = (old_data, new)
 before = cfg.read_bytes() if cfg.exists() else b""
 current = tomllib.loads(before.decode("utf-8-sig"))
+if "aec-design-kit" in current.get("mcp_servers", {}):
+    raise RuntimeError(
+        "Найдено старое подключение. Перенесите настройки по разделу обновления в README."
+    )
 old = current.get("mcp_servers", {}).get(key)
 if old is None:
     addition = (

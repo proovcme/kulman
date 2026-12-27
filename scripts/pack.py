@@ -4,24 +4,26 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from aec_design_kit import storage
+from kulman import storage
 
 root = storage.REPO
 files = [
     root / i
     for i in [
         "README.md",
+        "docs/circuits.md",
+        "examples/kit_check_circuits.json",
         "pyproject.toml",
         "uv.lock",
         ".python-version",
         ".gitignore",
         ".gitattributes",
         "native/Commands.cs",
-        "native/DesignKit.csproj",
-        "skills/aec-design-kit/SKILL.md",
-        "skills/aec-design-kit/references/design-tools.md",
-        "skills/aec-design-kit/references/sheet-review.md",
-        "skills/aec-design-kit/references/volume-review.md",
+        "native/Kulman.csproj",
+        "skills/kulman/SKILL.md",
+        "skills/kulman/references/design-tools.md",
+        "skills/kulman/references/sheet-review.md",
+        "skills/kulman/references/volume-review.md",
         "skills/aec-design-security-systems/SKILL.md",
         "skills/aec-design-security-systems/agents/openai.yaml",
         "skills/aec-engineering-design-process/SKILL.md",
@@ -35,9 +37,9 @@ files = [
     ]
 ]
 for pattern in [
-    "src/aec_design_kit/*.py",
-    "src/aec_design_kit/aliases.json",
-    "src/aec_design_kit/topologies.json",
+    "src/kulman/*.py",
+    "src/kulman/aliases.json",
+    "src/kulman/topologies.json",
     "src/sp_mcp/*.py",
     "src/equipment_catalog_mcp/*.py",
     "licenses/sp-mcp.txt",
@@ -76,13 +78,13 @@ for name in [
     if storage.sha(p) != data["sha256"]:
         raise ValueError(p.name)
     files.extend([meta, p])
-out = root / "dist" / "aec-design-kit-mcp.zip"
+out = root / "dist" / "kulman.zip"
 out.parent.mkdir(exist_ok=True)
 with ZipFile(out, "w", compression=ZIP_DEFLATED) as z:
     for f in sorted(files):
         if not f.is_file() or f.is_symlink():
             raise FileNotFoundError(f)
-        z.write(f, Path("aec-design-kit-mcp") / f.relative_to(root))
+        z.write(f, Path("kulman") / f.relative_to(root))
 with ZipFile(out) as z:
     assert z.testzip() is None
 print(out, len(files), storage.sha(out))

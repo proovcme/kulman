@@ -1,7 +1,7 @@
 import pytest
 
-from aec_design_kit.schedule_review import FORMS
-from aec_design_kit.sheet_review import SheetCheck, review
+from kulman.schedule_review import FORMS
+from kulman.sheet_review import SheetCheck, review
 
 
 def codes(std="Р 70444-2022", num=3, **kw):

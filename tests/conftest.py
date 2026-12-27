@@ -4,9 +4,9 @@ from tempfile import TemporaryDirectory
 
 import pytest
 
-from aec_design_kit import storage
-from aec_design_kit.model import Assembly
-from aec_design_kit.server import kit_save_assembly
+from kulman import storage
+from kulman.model import Assembly
+from kulman.server import kit_save_assembly
 
 
 @pytest.fixture
@@ -19,10 +19,10 @@ def tmp_path():
 def sandbox(tmp_path, monkeypatch):
     folder = tmp_path / "home"
     folder.mkdir()
-    monkeypatch.setenv("AEC_KIT_HOME", str(folder))
+    monkeypatch.setenv("KULMAN_HOME", str(folder))
     monkeypatch.setenv("SP_MCP_DATA_DIR", str(folder / "standards"))
     monkeypatch.setenv("EQUIPMENT_CATALOG_MONITOR_DB", str(folder / "catalog.sqlite3"))
-    monkeypatch.setenv("AEC_KIT_CATALOG_WORKER", "0")
+    monkeypatch.setenv("KULMAN_CATALOG_WORKER", "0")
     monkeypatch.delenv("SP_MCP_UVYAZKA_COMMAND", raising=False)
     (folder / "settings.json").write_text(json.dumps({"roots": [str(folder)]}), "utf8")
     return folder

@@ -13,14 +13,14 @@ from .storage import REPO, canonical, config, db, export_dir, fingerprint, home,
 
 def console(dwg: Path, names=(), output=None, placements=None, target=None):
     app = Path(config().get("autocad", r"C:\Program Files\Autodesk\AutoCAD 2024")) / "accoreconsole.exe"
-    plugin = REPO / "native/bin/Release/net481/DesignKit.dll"
+    plugin = REPO / "native/bin/Release/net481/Kulman.dll"
     if not app.is_file() or not plugin.is_file():
-        raise RuntimeError("Для импорта DWG нужны AutoCAD 2024 и native/DesignKit.dll. См. README.")
-    with tempfile.TemporaryDirectory(prefix="aec-kit-") as td:
+        raise RuntimeError("Для импорта DWG нужны AutoCAD 2024 и native/Kulman.dll. См. README.")
+    with tempfile.TemporaryDirectory(prefix="kulman-") as td:
         d = Path(td)
         shutil.copyfile(dwg, d / "in.dwg")
         digest = sha(d / "in.dwg")
-        shutil.copyfile(plugin, d / "DesignKit.dll")
+        shutil.copyfile(plugin, d / "Kulman.dll")
         (d / "names.json").write_text(canonical(list(names)), encoding="utf-8")
         if placements is not None:
             (d / "placements.json").write_text(canonical(placements), encoding="utf-8")
@@ -30,15 +30,15 @@ def console(dwg: Path, names=(), output=None, placements=None, target=None):
                     raise ValueError("Изменился целевой чертёж")
         job = d / "run.scr"
         job.write_text(
-            '(setq aec-prev (getvar "TRUSTEDPATHS"))\n'
-            '(setvar "TRUSTEDPATHS" (strcat aec-prev ";" (getenv "AEC_KIT_STAGE")))\n'
-            '(command "_.NETLOAD" (strcat (getenv "AEC_KIT_STAGE") "/DesignKit.dll"))\n'
-            '(setvar "TRUSTEDPATHS" aec-prev)\nAECDESIGNKIT\n',
+            '(setq kulman-prev (getvar "TRUSTEDPATHS"))\n'
+            '(setvar "TRUSTEDPATHS" (strcat kulman-prev ";" (getenv "KULMAN_STAGE")))\n'
+            '(command "_.NETLOAD" (strcat (getenv "KULMAN_STAGE") "/Kulman.dll"))\n'
+            '(setvar "TRUSTEDPATHS" kulman-prev)\nKULMAN\n',
             encoding="ascii",
         )
         r = subprocess.run(
             [str(app), "/i", str(d / "in.dwg"), "/s", str(job), "/l", "en-US"],
-            env={**os.environ, "AEC_KIT_STAGE": d.as_posix()},
+            env={**os.environ, "KULMAN_STAGE": d.as_posix()},
             cwd=d,
             timeout=140,
             check=False,

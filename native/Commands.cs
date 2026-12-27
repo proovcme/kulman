@@ -166,9 +166,9 @@ public class Commands {
         }
     }
 
-    [CommandMethod("AECDESIGNKIT")]
+    [CommandMethod("KULMAN")]
     public static void Run() {
-        string dir=Environment.GetEnvironmentVariable("AEC_KIT_STAGE");
+        string dir=Environment.GetEnvironmentVariable("KULMAN_STAGE");
         string result=Path.Combine(dir,"result.json");
         try {
             var names=Json.Deserialize<string[]>(File.ReadAllText(Path.Combine(dir,"names.json")));

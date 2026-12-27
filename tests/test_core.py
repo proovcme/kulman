@@ -5,10 +5,10 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from aec_design_kit import cad, storage
-from aec_design_kit.audit import run
-from aec_design_kit.model import Assembly, Placement, Project, Spec
-from aec_design_kit.server import (
+from kulman import cad, storage
+from kulman.audit import run
+from kulman.model import Assembly, Placement, Project, Spec
+from kulman.server import (
     kit_check,
     kit_check_spec,
     kit_compare,

@@ -13,7 +13,9 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def home():
-    return Path(os.environ.get("AEC_KIT_HOME", REPO / ".local")).resolve()
+    return Path(
+        os.environ.get("KULMAN_HOME") or os.environ.get("AEC_KIT_HOME") or REPO / ".local"
+    ).resolve()
 
 
 def config():

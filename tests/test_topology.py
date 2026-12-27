@@ -1,4 +1,4 @@
-from aec_design_kit.topology import Network, catalogue, check
+from kulman.topology import Network, catalogue, check
 
 
 def codes(kind="path", edges=(("a", "b"), ("b", "c")), **extra):
@@ -55,7 +55,7 @@ def test_catalogue():
 def test_save_and_read_topology():
     import pytest
 
-    from aec_design_kit.server import kit_get_topology, kit_save_topology
+    from kulman.server import kit_get_topology, kit_save_topology
 
     net = Network(
         kind="path",
@@ -87,7 +87,7 @@ def test_local_symbols(sandbox):
     import json
     import shutil
 
-    from aec_design_kit import cad, storage
+    from kulman import cad, storage
 
     p = sandbox / "library"
     p.mkdir()
