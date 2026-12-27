@@ -21,17 +21,22 @@ def test_stdio(sandbox):
             await session.initialize()
             names = {t.name for t in (await session.list_tools()).tools}
             assert "kit_review_sheet" in names
-            assert len(names) == 69
+            assert "kit_check_circuits" in names
+            assert len(names) == 70
             assert len([n for n in names if n.startswith("sp_")]) == 18
-            assert len([n for n in names if n.startswith("kit_")]) == 41
+            assert len([n for n in names if n.startswith("kit_")]) == 42
 
             async def call(tool, **args):
                 r = await session.call_tool(tool, args)
                 assert not r.isError, str(r.content)[:500]
                 return r.structuredContent
 
-            for kind in ("release", "clearance"):
+            for kind in ("release", "clearance", "circuits"):
                 assert "properties" in await call("kit_schema", kind=kind)
+            sample = storage.REPO / "examples" / "kit_check_circuits.json"
+            result = await call("kit_check_circuits", **json.loads(sample.read_text("utf8")))
+            assert result["status"] == "conditional" and not result["issues"]
+            assert len(result["results"]) == 3
             for tool in ("kit_review_release", "kit_check_clearance"):
                 example = json.loads((storage.REPO / "examples" / (tool + ".json")).read_text("utf8"))
                 answer = await call(tool, **example)

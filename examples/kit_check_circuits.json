@@ -1,0 +1,77 @@
+{
+  "data": {
+    "boards": [
+      {
+        "tag": "Щ1",
+        "basis": "assumed",
+        "source": "Учебный план",
+        "phase_w": [
+          100,
+          100,
+          105
+        ],
+        "power_factors": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "voltage_ln_v": 220,
+        "limit_pct": 10,
+        "expected_w": 305
+      }
+    ],
+    "feeders": [
+      {
+        "tag": "F1",
+        "basis": "documented",
+        "source": "Учебный план и журнал",
+        "xy_mm": [
+          [
+            0,
+            0
+          ],
+          [
+            3000,
+            0
+          ],
+          [
+            3000,
+            4000
+          ]
+        ],
+        "rises_m": [
+          1,
+          2
+        ],
+        "allowance_pct": 5,
+        "journal_m": 11,
+        "diagram_m": 11
+      }
+    ],
+    "reserves": [
+      {
+        "tag": "DC1",
+        "basis": "assumed",
+        "source": "Учебный расчёт",
+        "supply_min_v": 11,
+        "input_drop_v": 0.2,
+        "converter_min_v": 9,
+        "output_min_v": 12,
+        "output_max_v": 12.3,
+        "efficiency": 0.85,
+        "idle_a": 1,
+        "peak_a": 3,
+        "continuous_limit_a": 4,
+        "peak_limit_a": 6,
+        "peak_limit_s": 30,
+        "peak_s": 3,
+        "duration_h": 2,
+        "cable_drop_v": 0.5,
+        "contacts_v": 0.1,
+        "load_min_v": 11,
+        "usable_wh": 45,
+        "startup_a": 5
+      }
+    ]
+  }
+}

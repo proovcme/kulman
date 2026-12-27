@@ -1,1 +1,1 @@
-"""AEC Design Kit. Local project engineering and CAD library."""
+"""Кульман. Local project engineering and CAD library."""
