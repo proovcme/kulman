@@ -1,0 +1,47 @@
+{
+  "data": {
+    "reference": "plan",
+    "views": {
+      "plan": [
+        {
+          "asset": "U",
+          "mark": "U-1",
+          "model": "Sample A",
+          "system": "S",
+          "room": "A",
+          "served_rooms": [
+            "B"
+          ],
+          "duty": "working",
+          "delivery": "purchase",
+          "total_kw": 6,
+          "sensible_kw": 4,
+          "components": {
+            "filter": 2
+          },
+          "evidence": "План А"
+        }
+      ],
+      "selection": [
+        {
+          "asset": "U",
+          "mark": "U-1",
+          "model": "Sample A",
+          "system": "S",
+          "room": "A",
+          "served_rooms": [
+            "B"
+          ],
+          "duty": "working",
+          "delivery": "purchase",
+          "total_kw": 6,
+          "sensible_kw": 4,
+          "components": {
+            "filter": 2
+          },
+          "evidence": "Ведомость Б"
+        }
+      ]
+    }
+  }
+}

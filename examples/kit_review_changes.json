@@ -1,0 +1,27 @@
+{
+  "data": {
+    "revision": "B",
+    "permit": {
+      "S": [
+        "zone"
+      ]
+    },
+    "sheet_register": [
+      "S"
+    ],
+    "sheets": [
+      {
+        "sheet": "S",
+        "stamp": "B",
+        "observed": [
+          "zone"
+        ],
+        "clouds": [
+          "zone"
+        ],
+        "rechecked": true,
+        "evidence": "Отпечаток S"
+      }
+    ]
+  }
+}

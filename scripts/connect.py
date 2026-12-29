@@ -23,6 +23,8 @@ entry = {
 # Upgrade only known, unmodified releases. Check all skills before editing config.toml.
 previous = {
     "kulman/SKILL.md": {
+        "655d65a7c313ea1c859742936a019768234c080f168074f88d701eee056ceaf3",
+        "91592a43f8ca92817b67ac739f9a227c593c4b5d157a4ac6d390c09036fee653",
         "10f7b15069aebbebf434ebd24e377d7920793ad1ea604b9b268fb65349c532a8",
         "7fb6bbcc76d4449fe9017547bc2955c86f1dce787dcfeb7d49471b99cd855581",
         "1c5d9ded7f922902a0224f0d9dc3cb09d8e4ffd3c46ab4ebd90fb73b977df53b",
@@ -104,6 +106,15 @@ for rel in (
     "kulman/references/volume-review.md",
     "aec-design-security-systems/SKILL.md",
     "aec-design-security-systems/agents/openai.yaml",
+    "aec-reconcile-as-built/SKILL.md",
+    "aec-issue-design-changes/SKILL.md",
+    "aec-audit-dwg-quantities/SKILL.md",
+    "hvac-check-network-consistency/SKILL.md",
+    "hvac-design-vrf/SKILL.md",
+    "hvac-check-installability/SKILL.md",
+    "hvac-check-acoustics/SKILL.md",
+    "hvac-validate-cfd/SKILL.md",
+    "hvac-issue-rf-documentation/SKILL.md",
 ):
     skill = REPO / "skills" / rel
     dst = root / "skills" / rel
@@ -118,6 +129,10 @@ for rel in (
             continue
         digests = {hashlib.sha256(data).hexdigest() for data in (old_data, canonical)}
     if old_data is not None and digests.isdisjoint(previous.get(rel, set())):
+        # This skill also exists as a standalone installation with its own references.
+        if rel == "hvac-issue-rf-documentation/SKILL.md":
+            print(f"Сохранён локальный навык {dst}. Сравните с {skill}")
+            continue
         raise RuntimeError(f"Локальные изменения в {dst}. Сравните с {skill}")
     pending[dst] = (old_data, new)
 before = cfg.read_bytes() if cfg.exists() else b""

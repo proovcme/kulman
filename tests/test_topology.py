@@ -43,10 +43,10 @@ def test_topology():
 
 def test_catalogue():
     out = catalogue()
-    assert len(out["sections"]) == 10
+    assert len(out["sections"]) == 11
     for section, g in out["sections"].items():
         assert g["profiles"]
-        if section != "ВК":
+        if section not in ("ВК", "ОВ"):
             assert g["symbols"]
     assert catalogue("ВК", "самотёчная")["sections"]["ВК"]["profiles"][0]["id"] == "gravity-drain"
     assert catalogue("СПС", "дымовой")["sections"]["СПС"]["symbols"]

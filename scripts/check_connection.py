@@ -37,6 +37,15 @@ async def main():
             return result.structuredContent
 
         assert {
+            "kit_reconcile_evidence",
+            "kit_compare_equipment",
+            "kit_compare_schedules",
+            "kit_review_changes",
+            "kit_measure_dwg",
+            "kit_check_air_network",
+            "kit_check_pipe_network",
+            "kit_check_installation",
+            "kit_check_vrf",
             "kit_review_sheet",
             "kit_check_circuits",
             "kit_check_compatibility",

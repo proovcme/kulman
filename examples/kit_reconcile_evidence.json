@@ -1,0 +1,36 @@
+{
+  "data": {
+    "observations": [
+      {
+        "asset": "P",
+        "parameter": "wall",
+        "unit": "mm",
+        "confirmed": true,
+        "id": "a",
+        "stage": "design",
+        "value": "3",
+        "source": "План",
+        "revision": "A",
+        "locator": "1"
+      },
+      {
+        "asset": "P",
+        "parameter": "wall",
+        "unit": "mm",
+        "confirmed": true,
+        "id": "b",
+        "stage": "installed",
+        "value": "4",
+        "source": "Обмер",
+        "revision": "B",
+        "locator": "2"
+      }
+    ],
+    "choices": [
+      {
+        "observation": "b",
+        "reason": "Участок сохраняется по решению R"
+      }
+    ]
+  }
+}

@@ -11,7 +11,9 @@ from pathlib import Path
 from .storage import REPO, canonical, config, db, export_dir, fingerprint, home, sha, source
 
 
-def console(dwg: Path, names=(), output=None, placements=None, target=None, *, wires=None):
+def console(
+    dwg: Path, names=(), output=None, placements=None, target=None, *, wires=None, measure_layers=None
+):
     app = Path(config().get("autocad", r"C:\Program Files\Autodesk\AutoCAD 2024")) / "accoreconsole.exe"
     plugin = REPO / "native/bin/Release/net481/Kulman.dll"
     if not app.is_file() or not plugin.is_file():
@@ -24,6 +26,8 @@ def console(dwg: Path, names=(), output=None, placements=None, target=None, *, w
         (d / "names.json").write_text(canonical(list(names)), encoding="utf-8")
         if wires is not None:
             (d / "wires.json").write_text(canonical(wires), encoding="utf-8")
+        if measure_layers is not None:
+            (d / "measure.json").write_text(canonical(measure_layers), encoding="utf-8")
         if placements is not None:
             (d / "placements.json").write_text(canonical(placements), encoding="utf-8")
             if target:

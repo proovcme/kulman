@@ -1,0 +1,31 @@
+{
+  "data": {
+    "reference": "pdf",
+    "views": {
+      "pdf": [
+        {
+          "asset": "U",
+          "position": "A1",
+          "name": "Блок",
+          "model": "Sample A",
+          "unit": "шт.",
+          "quantity": 1,
+          "delivery": "purchase",
+          "evidence": "Лист А"
+        }
+      ],
+      "xlsx": [
+        {
+          "asset": "U",
+          "position": "A1",
+          "name": "Блок",
+          "model": "Sample A",
+          "unit": "шт.",
+          "quantity": 1,
+          "delivery": "purchase",
+          "evidence": "Строка Б"
+        }
+      ]
+    }
+  }
+}
