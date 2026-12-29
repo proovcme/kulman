@@ -140,6 +140,12 @@ def test_installer(sandbox):
     cmd = [sys.executable, str(storage.REPO / "scripts/connect.py")]
     env = dict(os.environ, CODEX_HOME=str(sandbox))
     subprocess.run(cmd, env=env, check=True)
+    for source in (storage.REPO / "skills").glob("*/SKILL.md"):
+        assert (sandbox / source.relative_to(storage.REPO)).read_bytes() == source.read_bytes()
+    standalone = sandbox / "skills/hvac-issue-rf-documentation/SKILL.md"
+    standalone.write_bytes(b"standalone")
+    subprocess.run(cmd, env=env, check=True)
+    assert standalone.read_bytes() == b"standalone"
     skill = sandbox / "skills/aec-design-security-systems/SKILL.md"
     assert (
         skill.read_bytes()

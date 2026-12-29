@@ -1,0 +1,67 @@
+{
+  "data": {
+    "reference": "plan",
+    "views": {
+      "plan": {
+        "segments": [
+          {
+            "circuit": "H",
+            "riser": "R",
+            "outside_mm": 32,
+            "wall_mm": 3,
+            "material": "steel",
+            "length_m": 8,
+            "id": "P",
+            "leg": "supply",
+            "start": "A",
+            "end": "B",
+            "evidence": "План А"
+          },
+          {
+            "circuit": "H",
+            "riser": "R",
+            "outside_mm": 32,
+            "wall_mm": 3,
+            "material": "steel",
+            "length_m": 8,
+            "id": "R",
+            "leg": "return",
+            "start": "C",
+            "end": "D",
+            "evidence": "План А"
+          }
+        ]
+      },
+      "diagram": {
+        "segments": [
+          {
+            "circuit": "H",
+            "riser": "R",
+            "outside_mm": 32,
+            "wall_mm": 3,
+            "material": "steel",
+            "length_m": 8,
+            "id": "P",
+            "leg": "supply",
+            "start": "A",
+            "end": "B",
+            "evidence": "Схема Б"
+          },
+          {
+            "circuit": "H",
+            "riser": "R",
+            "outside_mm": 32,
+            "wall_mm": 3,
+            "material": "steel",
+            "length_m": 8,
+            "id": "R",
+            "leg": "return",
+            "start": "C",
+            "end": "D",
+            "evidence": "Схема Б"
+          }
+        ]
+      }
+    }
+  }
+}

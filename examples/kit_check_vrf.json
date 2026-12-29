@@ -1,0 +1,76 @@
+{
+  "data": {
+    "outdoor": "F",
+    "outdoor_available_kw": 9,
+    "connected_limit_kw": 14,
+    "max_path_m": 55,
+    "max_total_m": 80,
+    "allowed_pairs_mm": [
+      [
+        16,
+        10
+      ],
+      [
+        12,
+        8
+      ]
+    ],
+    "evidence": "Условный подбор",
+    "lines": [
+      {
+        "id": "T",
+        "start": "F",
+        "end": "J",
+        "length_m": 10,
+        "gas_mm": 16,
+        "liquid_mm": 10
+      },
+      {
+        "id": "a",
+        "start": "J",
+        "end": "A",
+        "length_m": 7,
+        "gas_mm": 12,
+        "liquid_mm": 8
+      },
+      {
+        "id": "b",
+        "start": "J",
+        "end": "B",
+        "length_m": 12,
+        "gas_mm": 12,
+        "liquid_mm": 8
+      }
+    ],
+    "branches": {
+      "J": {
+        "model": "Fork",
+        "ports": 2,
+        "limit_kw": 14
+      }
+    },
+    "indoors": {
+      "A": {
+        "total_kw": 6,
+        "sensible_kw": 4,
+        "load_kw": 5,
+        "sensible_load_kw": 3,
+        "drain": "D",
+        "evidence": "Подбор A",
+        "duty": "working"
+      },
+      "B": {
+        "total_kw": 6,
+        "sensible_kw": 4,
+        "load_kw": 5,
+        "sensible_load_kw": 3,
+        "drain": "D",
+        "evidence": "Подбор B",
+        "duty": "standby"
+      }
+    },
+    "verified_drains": {
+      "D": "Учебная проверка профиля D"
+    }
+  }
+}

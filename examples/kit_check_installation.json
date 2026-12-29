@@ -1,0 +1,61 @@
+{
+  "data": {
+    "places": [
+      {
+        "id": "V",
+        "opening": {
+          "width_mm": 800,
+          "height_mm": 720,
+          "depth_mm": 900
+        },
+        "body": {
+          "width_mm": 500,
+          "height_mm": 350,
+          "depth_mm": 200
+        },
+        "insulation": {
+          "left": 30,
+          "right": 30,
+          "top": 30,
+          "bottom": 30,
+          "front": 0,
+          "back": 0
+        },
+        "flanges": {
+          "left": 15,
+          "right": 15,
+          "top": 0,
+          "bottom": 0,
+          "front": 0,
+          "back": 0
+        },
+        "fixing": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 20,
+          "front": 0,
+          "back": 0
+        },
+        "drive": {
+          "left": 0,
+          "right": 0,
+          "top": 90,
+          "bottom": 0,
+          "front": 0,
+          "back": 0
+        },
+        "service": {
+          "left": 0,
+          "right": 0,
+          "top": 150,
+          "bottom": 0,
+          "front": 500,
+          "back": 0
+        },
+        "removal_verified": true,
+        "evidence": "Учебный разрез"
+      }
+    ]
+  }
+}

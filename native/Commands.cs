@@ -10,6 +10,41 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 public class Commands {
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer {MaxJsonLength = int.MaxValue};
+    // Only explicit model-space layers. Unsupported objects remain visible in the report.
+    static object Measure(Database db, string[] layers) {
+        var selected = new HashSet<string>(layers, StringComparer.OrdinalIgnoreCase);
+        var paths = new List<object>();
+        var skipped = new List<object>();
+        int vertices = 0;
+        using (var tr = db.TransactionManager.StartTransaction()) {
+            var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            var ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+            foreach (ObjectId id in ms) {
+                if (!(tr.GetObject(id, OpenMode.ForRead) is Entity e) || !selected.Contains(e.Layer)) continue;
+                string handle=e.Handle.ToString(), layer=e.Layer;
+                var points = new List<double[]>();
+                if (e is Line line && line.StartPoint.Z == line.EndPoint.Z) {
+                    points.Add(new[]{line.StartPoint.X,line.StartPoint.Y});
+                    points.Add(new[]{line.EndPoint.X,line.EndPoint.Y});
+                } else if (e is Polyline pl && pl.NumberOfVertices>1 && !pl.HasBulges &&
+                           pl.Normal.IsParallelTo(Vector3d.ZAxis)) {
+                    for(int i=0; i<pl.NumberOfVertices; i++) {
+                        var pt = pl.GetPoint3dAt(i);
+                        points.Add(new[]{pt.X,pt.Y});
+                    }
+                    if(pl.Closed) points.Add(points[0]);
+                } else {
+                    skipped.Add(new {handle,layer,kind=e.GetType().Name});
+                    continue;
+                }
+                vertices+=points.Count;
+                if(vertices>1000000) throw new InvalidDataException("Select fewer layers");
+                paths.Add(new {handle,layer,points});
+            }
+            tr.Commit();
+        }
+        return new {units=db.Insunits.ToString(),paths,skipped};
+    }
     static object Inspect(Database db) {
         var blocks = new List<object>();
         var layouts = new List<object>();
@@ -173,6 +208,12 @@ public class Commands {
         try {
             var names=Json.Deserialize<string[]>(File.ReadAllText(Path.Combine(dir,"names.json")));
             var db=AcApp.DocumentManager.MdiActiveDocument.Database;
+            string measure=Path.Combine(dir,"measure.json");
+            if(File.Exists(measure)) {
+                var layers=Json.Deserialize<string[]>(File.ReadAllText(measure));
+                File.WriteAllText(result,Json.Serialize(Measure(db,layers)));
+                return;
+            }
             string placements=Path.Combine(dir,"placements.json");
             if(File.Exists(placements)) Place(db,Json.Deserialize<Placement[]>(File.ReadAllText(placements)),dir);
             else if(names.Length>0)Copy(db,names,Path.Combine(dir,"library.dwg"));
