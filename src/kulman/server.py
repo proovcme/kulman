@@ -14,7 +14,7 @@ from equipment_catalog_mcp.monitor import run_worker
 from sp_mcp import server as standards
 from sp_mcp.config import Config
 
-from . import cad, circuits, clearance, panels, release, topology
+from . import bus, cad, circuits, clearance, compatibility, dpls, dwg_network, panels, release, topology
 from . import storage as store
 from .audit import run
 from .bom import assembly_checks, duplicates, import_spec, norm
@@ -86,7 +86,17 @@ def kit_inventory() -> dict[str, Any]:
 @mcp.tool()
 def kit_schema(
     kind: Literal[
-        "project", "assembly", "panels", "networks", "release", "clearance", "circuits"
+        "project",
+        "assembly",
+        "panels",
+        "networks",
+        "release",
+        "clearance",
+        "circuits",
+        "compatibility",
+        "dwg_network",
+        "bus",
+        "dpls",
     ] = "project",
 ) -> dict[str, Any]:
     """Схема обмена JSON. Геометрия в мм, Z по низу лотка. Соединения только по общим узлам."""
@@ -98,6 +108,10 @@ def kit_schema(
         "clearance": clearance.Envelope,
         "circuits": circuits.CircuitCheck,
         "networks": topology.Comparison,
+        "compatibility": compatibility.Compatibility,
+        "dwg_network": dwg_network.Extraction,
+        "bus": bus.BusCheck,
+        "dpls": dpls.DplsCheck,
     }[kind]
     return model.model_json_schema()
 
@@ -290,8 +304,32 @@ def kit_network_catalogue(discipline: str = "", query: str = "") -> dict[str, An
 
 
 @mcp.tool()
+def kit_check_compatibility(data: compatibility.Compatibility) -> dict[str, Any]:
+    """Сверить питание одного выхода и параллельных нагрузок по паспортам. Задайте пределы тока, напряжения, пуск, падение и источники. Для неизвестных данных не подставляйте нули."""
+    return compatibility.check(data)
+
+
+@mcp.tool()
+def kit_extract_network(data: dwg_network.Extraction) -> dict[str, Any]:
+    """Извлечь черновик Network по drawing_id из kit_index_dwg. Укажите лист, слои линий, имена блоков, атрибут марки и допуск привязки к точке вставки. Нужна актуальная Kulman.dll."""
+    return dwg_network.extract(data)
+
+
+@mcp.tool()
+def kit_check_bus(data: bus.BusCheck) -> dict[str, Any]:
+    """Проверить один сегмент RS-485, CAN или DALI по требованиям конкретной системы. Для сценария задайте интервалы передач, базовые кадры CAN или команды DALI. Для ДПЛС используйте kit_check_dpls."""
+    return bus.check(data)
+
+
+@mcp.tool()
+def kit_check_dpls(data: dpls.DplsCheck) -> dict[str, Any]:
+    """ДПЛС С2000-КДЛ 2.36 или С2000-КДЛ-2И 1.36. Адреса и ток АУ, ёмкость, сопротивление пары, падение напряжения. Для кольца проверить оба обрыва у КДЛ. Задайте отдельные участки по концам рёбер Network."""
+    return dpls.check(data)
+
+
+@mcp.tool()
 def kit_check_topology(network: topology.Network) -> dict[str, Any]:
-    """Проверить сеть по узлам и рёбрам. Для проверки только связей задайте null вместо координат всех узлов, марку линии в cable. Одна проекция XY в мм. Укажите источник, координаты nodes, edges со start, end и промежуточными via, порядок order без повтора источника и основание evidence. Кольцо, путь, звезда, дерево. Пересечение само по себе не образует связь."""
+    """Проверить сеть по узлам и рёбрам. Для проверки только связей задайте null вместо координат всех узлов, марку линии в cable. Одна проекция XY в мм. Укажите источник, координаты nodes, edges со start, end и промежуточными via, порядок order для пути или простого кольца без повтора источника и основание evidence. Для кольца с ответвлениями задайте ring_with_branches. Пересечение само по себе не образует связь."""
     return topology.check(network)
 
 
@@ -389,14 +427,16 @@ def kit_export_blocks(block_ids: list[str]) -> dict[str, Any]:
 @mcp.tool()
 def kit_drawing(
     drawing_id: str,
-    section: Literal["layouts", "references", "tables"] = "layouts",
+    section: Literal["layouts", "references", "tables", "wire_layers"] = "layouts",
     layout: str = "",
     query: str = "",
     offset: Offset = 0,
     limit: Limit = 30,
 ) -> dict[str, Any]:
-    """Получить листы, вхождения или строки таблиц DWG, с фильтром по марке, имени или атрибуту. Сверяет хеш источника."""
+    """Получить листы, вхождения или строки таблиц DWG. Для поиска слоёв LINE и LWPOLYLINE задайте section=wire_layers и точный layout. Сверяет хеш источника."""
     dw = cad.drawing(drawing_id, True)
+    if section == "wire_layers" and not any(row["name"] == layout for row in dw["data"]["layouts"]):
+        raise ValueError("Для списка слоёв укажите точное имя layout")
     items = []
     for drawing_layout in sorted(dw["data"]["layouts"], key=lambda x: x["tab"]):
         if layout and drawing_layout["name"] != layout:
@@ -411,6 +451,9 @@ def kit_drawing(
                     "references": len(drawing_layout["references"]),
                 }
             )
+        elif section == "wire_layers":
+            counts = cad.read_wires(dw, layout, [])["counts"]
+            items.extend(dict(layer=layer, count=count) for layer, count in sorted(counts.items()))
         elif section == "tables":
             for tab in drawing_layout["tables"]:
                 items.extend(

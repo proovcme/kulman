@@ -1,0 +1,17 @@
+{
+  "data": {
+    "source": {
+      "tag": "PS1", "model": "Demo-24", "pin": "V+", "kind": "DC", "polarity": "+",
+      "manual": "Учебный пример, ред. 1", "locator": "с. 2", "basis": "assumed",
+      "min_v": 23, "max_v": 25, "continuous_a": 1, "peak_a": 2, "peak_s": 0.3
+    },
+    "loads": [
+      {
+        "tag": "A1", "model": "Demo-A", "pin": "IN+", "kind": "DC", "polarity": "+",
+        "manual": "Учебный пример, ред. 1", "locator": "с. 3", "basis": "assumed",
+        "min_v": 21, "max_v": 26, "continuous_a": 0.4, "peak_a": 1.2, "peak_s": 0.2,
+        "drop_max_v": 1.2, "drop_basis": "Учебный расчёт линии с учётом пуска"
+      }
+    ]
+  }
+}

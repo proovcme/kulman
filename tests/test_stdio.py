@@ -23,17 +23,37 @@ def test_stdio(sandbox):
             names = {t.name for t in (await session.list_tools()).tools}
             assert "kit_review_sheet" in names
             assert "kit_check_circuits" in names
-            assert len(names) == 70
+            assert len(names) == 74
             assert len([n for n in names if n.startswith("sp_")]) == 18
-            assert len([n for n in names if n.startswith("kit_")]) == 42
+            assert len([n for n in names if n.startswith("kit_")]) == 46
 
             async def call(tool, **args):
                 r = await session.call_tool(tool, args)
                 assert not r.isError, str(r.content)[:500]
                 return r.structuredContent
 
-            for kind in ("release", "clearance", "circuits"):
+            for kind in (
+                "release",
+                "clearance",
+                "circuits",
+                "compatibility",
+                "bus",
+                "dwg_network",
+                "dpls",
+            ):
                 assert "properties" in await call("kit_schema", kind=kind)
+            assert "kit_extract_network" in names
+            for tool, suffix in (
+                ("kit_check_compatibility", ""),
+                ("kit_check_bus", ""),
+                ("kit_check_bus", "_can"),
+                ("kit_check_bus", "_dali"),
+                ("kit_check_dpls", ""),
+                ("kit_check_dpls", "_2i"),
+            ):
+                sample = storage.REPO / "examples" / f"{tool}{suffix}.json"
+                answer = await call(tool, **json.loads(sample.read_text("utf8")))
+                assert answer["status"] == "conditional" and not answer["issues"]
             sample = storage.REPO / "examples" / "kit_check_circuits.json"
             result = await call("kit_check_circuits", **json.loads(sample.read_text("utf8")))
             assert result["status"] == "conditional" and not result["issues"]

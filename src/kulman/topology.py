@@ -22,7 +22,7 @@ from .storage import REPO, fingerprint, home, listing, source
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
 XY = tuple[FiniteFloat, FiniteFloat]
-Kind = Literal["path", "ring", "star", "tree"]
+Kind = Literal["path", "ring", "star", "tree", "ring_with_branches"]
 CATALOG = json.loads(Path(__file__).with_name("topologies.json").read_text("utf8"))
 
 
@@ -158,8 +158,20 @@ def check(net: Network) -> dict:
             stack.extend(graph[u] - reached)
     if len(reached) != len(coords):
         add("DISCONNECTED", nodes=sorted(set(coords) - reached))
-    if len(net.edges) != len(coords) - (net.kind != "ring"):
+    if len(net.edges) != len(coords) - (net.kind not in ("ring", "ring_with_branches")):
         add("EDGE_COUNT")
+    if net.kind == "ring_with_branches":
+        # A single loop must close through both controller ports, not downstream.
+        ports = sorted(graph[net.source])
+        seen_nodes = {net.source}
+        stack = ports[:1]
+        while stack:
+            node = stack.pop()
+            if node not in seen_nodes:
+                seen_nodes.add(node)
+                stack.extend(graph[node] - seen_nodes)
+        if len(ports) != 2 or ports[1] not in seen_nodes:
+            add("INVALID_RING_PORTS", node=net.source)
     for n in coords:
         deg = len(graph[n])
         if net.kind == "ring" and deg != 2:
@@ -294,7 +306,7 @@ def compare(data: Comparison) -> dict:
                 flag(name, "REVERSED_LINK", expected=[r.start, r.end], actual=[e.start, e.end])
         # On a connected tree a unique parent on every non-root node fixes all directions.
         if data.direction in ("toward", "away"):
-            if net.kind == "ring":
+            if net.kind in ("ring", "ring_with_branches"):
                 flag(name, "RING_HAS_NO_ROOT_FLOW")
             else:
                 parent_count = Counter(

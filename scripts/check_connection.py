@@ -39,6 +39,10 @@ async def main():
         assert {
             "kit_review_sheet",
             "kit_check_circuits",
+            "kit_check_compatibility",
+            "kit_extract_network",
+            "kit_check_bus",
+            "kit_check_dpls",
             "kit_review_volume",
             "kit_design_process",
             "kit_review_release",

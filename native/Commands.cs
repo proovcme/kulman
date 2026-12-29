@@ -10,6 +10,57 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 public class Commands {
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer {MaxJsonLength = int.MaxValue};
+    public class WireQuery {
+        public string layout {get;set;}
+        public string[] layers {get;set;}
+    }
+    static double[] XYZ(Point3d p) => new[]{p.X,p.Y,p.Z};
+
+    // Read only the requested layers. Never approximate arcs by their chords.
+    static object ReadWires(Database db, WireQuery query) {
+        var layers = new HashSet<string>(query.layers, StringComparer.OrdinalIgnoreCase);
+        var wires = new List<object>();
+        var counts = new Dictionary<string,int>();
+        int vertices = 0;
+        using(var tr=db.TransactionManager.StartTransaction()) {
+            var layouts=(DBDictionary)tr.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
+            var lo=(Layout)tr.GetObject(layouts.GetAt(query.layout), OpenMode.ForRead);
+            var rec=(BlockTableRecord)tr.GetObject(lo.BlockTableRecordId, OpenMode.ForRead);
+            foreach(ObjectId id in rec) {
+                var e=tr.GetObject(id, OpenMode.ForRead) as Entity;
+                if(e == null || e is BlockReference) continue;
+                if(layers.Count==0) {
+                    if(e is Line || e is Polyline) {
+                        counts.TryGetValue(e.Layer, out int count);
+                        counts[e.Layer]=count+1;
+                    }
+                    continue;
+                }
+                if(!layers.Contains(e.Layer)) continue;
+                if(wires.Count >= 10000) throw new InvalidDataException("Too many wire entities");
+                var points = new List<double[]>();
+                string reason=null;
+                if(e is Line line) {
+                    points.Add(XYZ(line.StartPoint));
+                    points.Add(XYZ(line.EndPoint));
+                } else if(e is Polyline pl && !pl.Closed && pl.NumberOfVertices >= 2) {
+                    if(pl.NumberOfVertices > 502) reason="LONG_POLYLINE";
+                    else for(int i=0;i<pl.NumberOfVertices;i++) {
+                        if(i+1<pl.NumberOfVertices && pl.GetBulgeAt(i)!=0) {
+                            reason="ARC_SEGMENT";
+                            break;
+                        }
+                        points.Add(XYZ(pl.GetPoint3dAt(i)));
+                    }
+                } else reason="UNSUPPORTED_ENTITY";
+                vertices+=points.Count;
+                if(vertices>50000) throw new InvalidDataException("Too many wire vertices");
+                wires.Add(new {handle=e.Handle.ToString(), layer=e.Layer, type=e.GetType().Name, points, reason});
+            }
+            tr.Commit();
+        }
+        return new {wires,counts};
+    }
     static object Inspect(Database db) {
         var blocks = new List<object>();
         var layouts = new List<object>();
@@ -173,6 +224,11 @@ public class Commands {
         try {
             var names=Json.Deserialize<string[]>(File.ReadAllText(Path.Combine(dir,"names.json")));
             var db=AcApp.DocumentManager.MdiActiveDocument.Database;
+            string query=Path.Combine(dir,"wires.json");
+            if(File.Exists(query)) {
+                File.WriteAllText(result,Json.Serialize(ReadWires(db,Json.Deserialize<WireQuery>(File.ReadAllText(query)))));
+                return;
+            }
             string placements=Path.Combine(dir,"placements.json");
             if(File.Exists(placements)) Place(db,Json.Deserialize<Placement[]>(File.ReadAllText(placements)),dir);
             else if(names.Length>0)Copy(db,names,Path.Combine(dir,"library.dwg"));

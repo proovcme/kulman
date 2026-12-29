@@ -1,0 +1,7 @@
+{
+  "data": {
+    "drawing_id": "replace-with-kit_index_dwg-id", "layout": "Model",
+    "layers": ["WIRE_TEST"], "blocks": ["Автомат 1 полюс", "Катушка контактора", "Блок питания"],
+    "attribute": "ОБОЗНАЧЕНИЕ", "source": "1QF1", "kind": "path", "tolerance_mm": 0.01
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "data": {
+    "controller": "С2000-КДЛ", "firmware": "2.36", "ring_enabled": true, "basis": "assumed",
+    "network": {
+      "source": "К1", "kind": "ring_with_branches", "profile": "dpls-mixed",
+      "evidence": "Учебная схема 1",
+      "nodes": {"К1": null, "А1": null, "А2": null, "А3": null},
+      "edges": [
+        {"start": "К1", "end": "А1"}, {"start": "А1", "end": "А2"},
+        {"start": "А2", "end": "К1"}, {"start": "А1", "end": "А3"}
+      ]
+    },
+    "devices": {
+      "А1": {"role": "device", "model": "Демо 1", "current_ma": 2, "addresses": [1,2], "evidence": "Учебные данные"},
+      "А2": {"role": "device", "model": "Демо 2", "current_ma": 3, "addresses": [3], "evidence": "Учебные данные"},
+      "А3": {"role": "device", "model": "Демо 3", "current_ma": 5, "addresses": [4], "evidence": "Учебные данные"}
+    },
+    "sections": [
+      {"start": "К1", "end": "А1", "loop_ohm": 10, "capacitance_nf": 10, "evidence": "Расчёт 1"},
+      {"start": "А1", "end": "А2", "loop_ohm": 20, "capacitance_nf": 10, "evidence": "Расчёт 2"},
+      {"start": "А2", "end": "К1", "loop_ohm": 30, "capacitance_nf": 10, "evidence": "Расчёт 3"},
+      {"start": "А1", "end": "А3", "loop_ohm": 10, "capacitance_nf": 10, "evidence": "Расчёт 4"}
+    ]
+  }
+}

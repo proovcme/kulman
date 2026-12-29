@@ -1,0 +1,21 @@
+{
+  "data": {
+    "network": {
+      "kind": "path", "source": "P", "profile": "rs485", "evidence": "Демо, схема 1",
+      "nodes": {"P": null, "A": null}, "edges": [{"start": "P", "end": "A"}]
+    },
+    "allowed_kinds": ["path"], "evidence": "Учебный пример, с. 1", "basis": "assumed",
+    "length_m": 55, "max_length_m": 100,
+    "system": {
+      "protocol": "RS-485", "required_terminators": "ends", "unique_addresses": true,
+      "stations": {
+        "P": {"model": "Демо 1", "evidence": "с. 1", "bitrate": 9600, "frame_format": "8N1", "terminated": true, "address": "1"},
+        "A": {"model": "Демо 2", "evidence": "с. 2", "bitrate": 9600, "frame_format": "8N1", "terminated": true, "address": "2"}
+      },
+      "events": [
+        {"sender": "P", "start_us": 0, "duration_us": 5000},
+        {"sender": "A", "start_us": 5100, "duration_us": 2000}
+      ]
+    }
+  }
+}

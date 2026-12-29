@@ -1,0 +1,18 @@
+{
+  "data": {
+    "network": {
+      "kind": "tree", "profile": "dali-tree", "source": "P", "evidence": "Учебная схема",
+      "nodes": {"P": null, "A": null}, "edges": [{"start": "P", "end": "A"}]
+    },
+    "allowed_kinds": ["tree"], "evidence": "Учебный пример, с. 1", "basis": "assumed",
+    "length_m": 55, "max_length_m": 100,
+    "system": {
+      "protocol": "DALI", "available_ma": 20,
+      "stations": {
+        "P": {"model": "Демо 1", "evidence": "с. 1", "role": "control", "address": 0, "current_ma": 4},
+        "A": {"model": "Демо 2", "evidence": "с. 2", "role": "gear", "address": 0, "current_ma": 2}
+      },
+      "commands": [{"sender": "P", "target": 0}, {"sender": "P", "target": "broadcast"}]
+    }
+  }
+}

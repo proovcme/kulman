@@ -23,6 +23,7 @@ entry = {
 # Upgrade only known, unmodified releases. Check all skills before editing config.toml.
 previous = {
     "kulman/SKILL.md": {
+        "10f7b15069aebbebf434ebd24e377d7920793ad1ea604b9b268fb65349c532a8",
         "7fb6bbcc76d4449fe9017547bc2955c86f1dce787dcfeb7d49471b99cd855581",
         "1c5d9ded7f922902a0224f0d9dc3cb09d8e4ffd3c46ab4ebd90fb73b977df53b",
     },
